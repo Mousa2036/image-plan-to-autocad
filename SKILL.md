@@ -5,8 +5,8 @@ description: Turn a hand sketch, photo, scanned or PDF floor plan (any building,
 
 # Image / sketch / PDF plan → clean AutoCAD drawing
 
-Built from a real session: a 11-page vector villa PDF redrawn into layered DWGs, then a 152 m² apartment drawn
-from a hand sketch + subdivision report. The method works for any plan; the user's *numbers and answers* are the
+Built from two real projects: (A) an 11-page vector villa PDF (2 units, annex, structure) redrawn into layered DWGs, and
+(B) a 152 m² apartment drawn from a hand sketch + subdivision report. Lessons of BOTH are included. The method works for any plan; the user's *numbers and answers* are the
 source of truth, never pixel measurements of a hand sketch.
 
 ## 0. Ground rules (always)
@@ -20,7 +20,7 @@ source of truth, never pixel measurements of a hand sketch.
 ## 1. Intake – identify the source type
 | Source | Method |
 |---|---|
-| Vector PDF (CAD export) | Extract paths with pymupdf (`page.get_drawings()`), calibrate scale from a known dimension, map stroke colour → layer, rebuild as polylines/blocks. Pages can have shifted grids – verify against dimension text. |
+| Vector PDF (CAD export) | `scripts/pdf_extract.py` (inventory, calibrate, colour→layer, Bézier→arc). Text may be glyph outlines. Pages can have shifted grids – verify against dimension text. Full method: `references/vector-pdf-lessons.md`. |
 | Raster photo / scan | Use as visual reference only. Read the written numbers. Pixel scale is unreliable in hand sketches (walls drawn slanted). |
 | Hand sketch with numbers | Numbers = clear (net) distances between walls; **the orientation of the written number tells which wall/direction it measures**. Ignore scribbles. Ask which zone is which room (user numbers zones 1..n → names). |
 | Official report / permit | Gives the unit outline, area and often room *names/topology without sizes* – use for the envelope and area check. |
@@ -69,3 +69,11 @@ ask one precise question about the least certain item, and keep a CSV of door/wi
 DXF + DWG + A3 PDF (+PNG), `*_door_window_numbers.csv`, `*_rooms.csv` (clear size, area), layer table, short report
 (assumptions, estimates, unresolved points). Files in the user's requested folder, named `Name_vN.ext`.
 See `references/workflow.md` for the checklist and `scripts/example_plan.py` for a runnable minimal example.
+
+## 7. Project A essentials (vector PDF, multi-page, multi-unit)
+- Colour = discipline → layer; calibrate K from a dimension; fix shifted grids; glyph-outline text → real TEXT.
+- Layers per unit (`VILLA-01`, `VILLA-02`, `APT-01`, `APT-02`, `COMMON`) × type; structural `S-AUX-*`/`S-TEXT-*`.
+- Convert foreign marks (Arabic «ع» → `C`), approve labels first; skip decorative hatches the user did not ask for.
+- Build blocks (one per door/window type), no duplicate/open lines, polylines not loose lines, one dimension style.
+- Structural / rebar / notes pages: line-work polylines, reference only. Always run QC and produce layer table + report.
+- Read `references/vector-pdf-lessons.md` before starting any PDF-based job.
